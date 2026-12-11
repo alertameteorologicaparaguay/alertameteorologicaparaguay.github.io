@@ -291,8 +291,8 @@ function detalle() {
     ${d.motivos.length ? `<ul>${d.motivos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>Ninguna fuente marca peligro ahora.</p>'}
     <div class="src"><b>Modelo</b><div>${marca('modelo')}${m ? `<br><span class="g">Lluvia 24 h: ${nf(m.lluvia24)} mm · máx. en 1 h: ${nf(m.lluvia1h)} mm · ráfaga: ${nf(m.rafaga)} km/h · CAPE: ${nf(m.cape)} J/kg</span>` : ''}</div></div>
     <div class="src"><b>Rayos</b><div>${marca('rayos')}${r ? `<br><span class="g">${esc(r.dentro)} dentro en 20 min (${esc(r.reciente)} en los últimos 10) · ${esc(r.cerca)} cerca del límite</span>` : ''}</div></div>
-    <div class="src"><b>Vecinos</b><div>${marca('vecinos')}${vec.length ? '<br><span class="g">' + vec.map(a => esc(a.fuente + ': ' + (a.titular || a.evento))).join('<br>') + '</span>' : ''}</div></div>
-    <div class="src"><b>DMH</b><div>${marca('dmh')}${ofi.length ? '<br><span class="g">' + ofi.map(a => esc((a.titular || a.evento) + ' · ' + (a.area || ''))).join('<br>') + '</span>' : ''}</div></div>`;
+    <div class="src"><b>Vecinos</b><div>${marca('vecinos')}${vec.length ? '<br><span class="g">' + [...new Set(vec.map(a => a.fuente + ': ' + (a.titular || a.evento)))].map(esc).join('<br>') + '</span>' : ''}</div></div>
+    <div class="src"><b>DMH</b><div>${marca('dmh')}${ofi.length ? '<br><span class="g">' + [...new Set(ofi.map(a => (a.titular || a.evento) + ' · ' + (a.area || '')))].map(esc).join('<br>') + '</span>' : ''}</div></div>`;
   for (const p of document.querySelectorAll('#mapa .d')) p.classList.toggle('sel', p.dataset.id === sel);
 }
 
