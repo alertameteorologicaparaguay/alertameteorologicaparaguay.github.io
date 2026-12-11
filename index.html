@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerta del tiempo Paraguay</title>
+<meta name="claude:search" content="Mapa de Paraguay por departamentos con un nivel de riesgo por tormentas que cruza cuatro fuentes: alertas oficiales de la DMH, alertas de países vecinos, un modelo de pronóstico y rayos vistos por satélite. Se elige un departamento para ver por qué tiene ese nivel. Diseño sobrio en blanco y negro con amarillo, naranja y rojo de alerta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--grey:light-dark(#686868,#a0a0a0);--line:light-dark(#e3e3e3,#2a2a2a);--n0:light-dark(#ededed,#262626);--n1:#ffd21f;--n2:#ff8200;--n3:#e4002b;--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:18px}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+section{border-top:6px solid var(--ink);padding:28px 0 40px}
+.chip{display:inline-block;padding:2px 9px;font-weight:700;font-size:14px;border-radius:2px;color:#111}
+.g{color:var(--grey)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-top:10px solid var(--red);padding:22px 0 18px}
+header .w{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(30px,4.4vw,48px)}
+#hora{font-size:15px}
+#banda{display:none;background:var(--n1);color:#111;font-weight:600;padding:10px 0}
+#banda.si{display:block}
+#atraso{display:none;background:var(--red);color:#fff;font-weight:600;padding:10px 0}
+#atraso.si{display:block}
+</style>
+<header><div class="w">
+  <h1>Alerta del tiempo · Paraguay</h1>
+  <div id="hora" class="g">Cargando datos…</div>
+</div></header>
+<div id="banda"><div class="w">Vista previa con datos simulados: no son alertas reales.</div></div>
+<div id="atraso"><div class="w" id="atrasoTxt"></div></div>
+
+<style>
+#top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;padding:8px 0 36px}
+@media(max-width:860px){#top{grid-template-columns:minmax(0,1fr)}}
+#titular{font-size:clamp(26px,3.6vw,40px);margin:10px 0 18px}
+#mapa{width:100%;height:auto;display:block;touch-action:manipulation}
+#mapa .d{stroke:var(--bg);stroke-width:2.2;cursor:pointer}
+#mapa .d:hover{filter:brightness(.93)}
+#mapa .d.sel{stroke:var(--ink);stroke-width:4.5}
+#mapa text{font-size:var(--fs,20px)}
+#mapa .et{fill:#111;font-weight:700;pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.7);stroke-width:3px;stroke-linejoin:round}
+#mapa .et.e0{fill:var(--ink);stroke:var(--bg)}
+#mapa .pais{fill:var(--grey);font-style:italic}
+#mapa .ofi{fill:url(#rayado);stroke:var(--ink);stroke-width:2.4;opacity:.6;pointer-events:none}
+#mapa .vec{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-dasharray:9 7;pointer-events:none}
+#mapa .ray{fill:var(--ink);pointer-events:none}
+#capas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#capas button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:2px solid var(--ink);background:none;border-radius:2px;cursor:pointer;font-size:15px}
+#capas button[aria-pressed=false]{opacity:.45}
+#capas i{display:inline-block;width:18px;height:14px}
+.ic-dmh{background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 6px);outline:2px solid var(--ink)}
+.ic-vec{border:2px dashed var(--ink)}
+.ic-ray{width:8px!important;height:8px!important;border-radius:50%;background:var(--ink)}
+#niveles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-left:1px solid var(--line)}
+#niveles div{border-right:1px solid var(--line);padding:4px 10px 8px}
+#niveles b{display:block;font-size:clamp(34px,5vw,56px);font-stretch:112%;line-height:1}
+#niveles span{font-size:14px}
+#niveles i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+#cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0;border-top:1px solid var(--line);padding-top:14px}
+#cifras b{display:block;font-size:28px;font-stretch:112%;line-height:1.1}
+#cifras span{font-size:14px}
+#detalle{border:3px solid var(--ink);padding:18px}
+#detalle h3{font-size:28px;margin-bottom:8px}
+#detalle ul{margin:10px 0 14px;padding-left:20px}
+.src{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.src b{font-weight:700}
+.on{color:var(--ink)}.off{color:var(--grey)}
+</style>
+<main class="w">
+<div id="top">
+  <div>
+    <h2 id="titular" aria-live="polite"></h2>
+    <svg id="mapa" role="img" aria-label="Mapa de departamentos de Paraguay coloreados por nivel"></svg>
+    <div id="capas">
+      <button data-c="dmh" aria-pressed="true"><i class="ic-dmh"></i>Alertas DMH</button>
+      <button data-c="vec" aria-pressed="true"><i class="ic-vec"></i>Alertas de países vecinos</button>
+      <button data-c="ray" aria-pressed="true"><i class="ic-ray"></i>Rayos, últimos 20 min</button>
+    </div>
+  </div>
+  <div>
+    <div id="niveles"></div>
+    <div id="cifras"></div>
+    <div id="detalle"><p class="g">Toca un departamento en el mapa para ver qué fuentes marcan peligro.</p></div>
+  </div>
+</div>
+</main>
+
+<style>
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:14px;color:var(--grey);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.fila{cursor:pointer}
+tr.fila:hover{background:var(--n0)}
+.sen{display:flex;gap:4px;flex-wrap:wrap}
+.sen span{font-size:12.5px;padding:1px 6px;border:1.5px solid var(--grey);color:var(--grey);border-radius:2px}
+.sen span.a{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+</style>
+<section><div class="w">
+  <h2>Departamentos, de mayor a menor riesgo</h2>
+  <table class="stack" id="tabla">
+    <thead><tr><th>Departamento</th><th>Nivel</th><th>Fuentes que marcan</th><th>Lluvia 24 h</th><th>Ráfaga máx.</th><th>Rayos 20 min</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{border-top:4px solid var(--ink);padding-top:12px}
+.card h3{font-size:22px;margin:6px 0 8px}
+.card p{margin:6px 0}
+.vacio{color:var(--grey)}
+</style>
+<section><div class="w">
+  <h2>Alertas oficiales de la DMH</h2>
+  <div class="cards" id="oficiales"></div>
+</div></section>
+
+<section><div class="w">
+  <h2>Alertas de países vecinos cerca de Paraguay</h2>
+  <div class="cards" id="vecinos"></div>
+</div></section>
+
+<style>
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px;counter-reset:p}
+.pasos div{border-left:4px solid var(--ink);padding-left:14px}
+.pasos h3{font-size:20px;margin-bottom:6px}
+.pasos p{margin:4px 0;font-size:15.5px}
+.esc{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:22px;max-width:760px}
+.esc div{display:flex;gap:12px;align-items:baseline}
+.esc .chip{min-width:7.5em;text-align:center}
+</style>
+<section><div class="w">
+  <h2>Cómo se calcula el nivel</h2>
+  <p style="max-width:70ch">Cada departamento se revisa con cuatro fuentes independientes. El nivel sube solo cuando varias coinciden. Así una sola fuente equivocada, incluida la oficial, no basta para dar la alerta más alta.</p>
+  <div class="pasos" id="pasos"></div>
+  <div class="esc">
+    <div><span class="chip" style="background:var(--n0);color:var(--ink)">Sin señales</span><span>Ninguna fuente marca peligro.</span></div>
+    <div><span class="chip" style="background:var(--n1)">Atención</span><span>Una sola fuente marca peligro.</span></div>
+    <div><span class="chip" style="background:var(--n2)">Aviso</span><span>Dos o más fuentes coinciden.</span></div>
+    <div><span class="chip" style="background:var(--n3);color:#fff">Alerta</span><span id="defRojo">Dos o más coinciden y hay rayos intensos, o el modelo prevé algo fuerte y ya hay rayos.</span></div>
+  </div>
+</div></section>
+
+<style>
+#fuentes .src{grid-template-columns:10em minmax(0,1fr)}
+footer{background:var(--ink);color:var(--bg);padding:28px 0 40px;margin-top:10px}
+footer p{max-width:75ch;margin:8px 0}
+footer .tel{font-size:clamp(24px,3vw,32px);font-weight:800;font-stretch:112%;display:flex;flex-wrap:wrap;gap:6px 28px;margin:14px 0}
+footer .tel small{display:block;font-size:14px;font-weight:400;font-stretch:100%}
+</style>
+<section><div class="w">
+  <h2>Estado de las fuentes</h2>
+  <div id="fuentes"></div>
+</div></section>
+
+<footer><div class="w">
+  <p><b>Esta página no es un servicio oficial.</b> Calcula un nivel propio cruzando datos públicos y puede equivocarse. Las alertas oficiales las emite la Dirección de Meteorología e Hidrología (DMH).</p>
+  <div class="tel">
+    <span>911<small>Sistema 911, Policía</small></span>
+    <span>132<small>Bomberos Voluntarios</small></span>
+    <span>141<small>SEME, emergencias médicas</small></span>
+  </div>
+  <p style="font-size:14px">Datos: DMH-DINAC (alertas CAP) · Servicio Meteorológico Nacional de Argentina · Defesa Civil de Brasil · <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) · NOAA GOES-19 GLM, vía AWS Open Data. Límites departamentales: geoBoundaries.</p>
+</div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NIV = ['Sin señales','Atención','Aviso','Alerta'];
+const COL = ['var(--n0)','var(--n1)','var(--n2)','var(--n3)'];
+const TXT = ['var(--ink)','#111','#111','#fff'];
+const SEV = {Minor:'Menor',Moderate:'Moderada',Severe:'Severa',Extreme:'Extrema',Unknown:'Sin dato'};
+const FUE = {modelo:'Modelo',rayos:'Rayos',vecinos:'Vecinos',dmh:'DMH'};
+const tz = {timeZone:'America/Asuncion'};
+const fHora = new Intl.DateTimeFormat('es-PY',{...tz,hour:'2-digit',minute:'2-digit'});
+const fDia = new Intl.DateTimeFormat('es-PY',{...tz,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const cuando = s => s ? fDia.format(new Date(s)) : 'sin dato';
+const nf = x => Number(x).toLocaleString('es-PY', {maximumFractionDigits: 1});
+const chip = n => `<span class="chip" style="background:${COL[n]};color:${TXT[n]}">${NIV[n]}</span>`;
+
+// Proyección simple: 100 unidades por grado, corregida por latitud
+const LON0 = -63.3, LAT0 = -18.6, K = Math.cos(23.4 * Math.PI / 180);
+const W = Math.round((63.3 - 53.6) * K * 100), H = Math.round((28.3 - 18.6) * 100);
+const P = (lat, lon) => [((lon - LON0) * K * 100).toFixed(1), ((LAT0 - lat) * 100).toFixed(1)];
+const ruta = anillos => anillos.map(a => 'M' + a.map(([la, lo]) => P(la, lo).join(',')).join('L') + 'Z').join('');
+const CHICOS = new Set(['PY-ASU','PY-11','PY-3','PY-4','PY-9','PY-8','PY-13','PY-6']);
+const AJUSTE = {'PY-ASU':[0.05,-0.75],'PY-11':[-0.12,0.05],'PY-15':[0.4,0],'PY-3':[0.08,0.06],'PY-12':[-0.12,-0.2],'PY-8':[0.12,0.2],'PY-1':[0,-0.3],'PY-13':[-0.2,0.2]};
+
+let geo = null, datos = null, sel = null;
+const capas = {dmh:true, vec:true, ray:true};
+
+function centro(anillo) {
+  let a = 0, x = 0, y = 0;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [x0, y0] = anillo[j], [x1, y1] = anillo[i], f = x0 * y1 - x1 * y0;
+    a += f; x += (x0 + x1) * f; y += (y0 + y1) * f;
+  }
+  return a ? [y / (3 * a), x / (3 * a)] : [anillo[0][1], anillo[0][0]];
+}
+
+function preparar() {
+  for (const f of geo.features) {
+    const polis = f.geometry.coordinates.map(p => p[0].map(([lo, la]) => [la, lo]));
+    f.anillos = polis;
+    const grande = f.geometry.coordinates.reduce((m, p) => p[0].length > m.length ? p[0] : m, []);
+    const [la, lo] = centro(grande), aj = AJUSTE[f.properties.id] || [0, 0];
+    f.et = [la + aj[0], lo + aj[1]];
+  }
+}
+
+function mapa() {
+  const svg = $('#mapa');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const porId = Object.fromEntries(datos.deptos.map(d => [d.id, d]));
+  const angosto = svg.clientWidth < 520;
+  let h = `<defs><pattern id="rayado" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="11" fill="currentColor"/></pattern>
+    <clipPath id="marco"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#marco)" style="color:var(--ink)">`;
+  for (const [t, la, lo] of [['Bolivia',-19.4,-62.6],['Brasil',-20.2,-55.4],['Argentina',-26.9,-61.6],['Brasil',-26.4,-54.4],['Argentina',-27.95,-57.7]])
+    h += `<text class="pais" x="${P(la, lo)[0]}" y="${P(la, lo)[1]}">${t}</text>`;
+  for (const f of geo.features) {
+    const d = porId[f.properties.id], n = d ? d.nivel : 0;
+    h += `<path class="d${sel === f.properties.id ? ' sel' : ''}" data-id="${esc(f.properties.id)}" fill="${COL[n]}" d="${ruta(f.anillos)}"><title>${esc(f.properties.nombre)}: ${NIV[n]}</title></path>`;
+  }
+  if (capas.vec) for (const a of datos.vecinos) h += `<path class="vec" d="${ruta(a.poligonos)}"/>`;
+  if (capas.dmh) for (const a of datos.oficiales) h += `<path class="ofi" d="${ruta(a.poligonos)}"/>`;
+  if (capas.ray) for (const [la, lo, e] of datos.rayos.puntos) {
+    const [x, y] = P(la, lo);
+    h += `<circle class="ray" cx="${x}" cy="${y}" r="${e < 10 ? 2.6 : 1.8}" opacity="${e < 10 ? .85 : .4}"/>`;
+  }
+  for (const f of geo.features) {
+    if (angosto && CHICOS.has(f.properties.id)) continue;
+    const [x, y] = P(...f.et);
+    const n = (porId[f.properties.id] || {}).nivel || 0;
+    h += `<text class="et${n ? '' : ' e0'}" x="${x}" y="${y}" text-anchor="middle">${esc(f.properties.nombre)}</text>`;
+  }
+  svg.innerHTML = h + '</g>';
+  ajustarLetra();
+}
+
+function ajustarLetra() {
+  const svg = $('#mapa'), w = svg.clientWidth || 600;
+  svg.style.setProperty('--fs', (13 * W / w).toFixed(1) + 'px');
+}
+
+function resumen() {
+  const ds = datos.deptos, cuenta = [0, 0, 0, 0];
+  for (const d of ds) cuenta[d.nivel]++;
+  const max = Math.max(...ds.map(d => d.nivel));
+  const nombres = ds.filter(d => d.nivel === max).map(d => d.nombre);
+  const lista = nombres.length > 4 ? nombres.slice(0, 4).join(', ') + ` y ${nombres.length - 4} más` : nombres.join(', ').replace(/, ([^,]*)$/, ' y $1');
+  $('#titular').textContent = max === 0 ? 'Sin señales de tiempo severo en todo el país'
+    : `${NIV[max]} en ${nombres.length === 1 ? '' : nombres.length + ' departamentos: '}${lista}`;
+  $('#niveles').innerHTML = [3, 2, 1, 0].map(n => `<div><b>${cuenta[n]}</b><span><i style="background:${COL[n]}"></i>${NIV[n]}</span></div>`).join('');
+  const rayosPy = ds.reduce((s, d) => s + (d.rayos ? d.rayos.dentro : 0), 0);
+  const ok = Object.values(datos.fuentes).filter(f => f.ok).length;
+  $('#cifras').innerHTML = [
+    [rayosPy.toLocaleString('es-PY'), 'rayos en Paraguay, últimos 20 min'],
+    [datos.oficiales.length, datos.oficiales.length === 1 ? 'alerta DMH vigente' : 'alertas DMH vigentes'],
+    [`${ok} de ${Object.keys(datos.fuentes).length}`, 'fuentes respondiendo']
+  ].map(([v, t]) => `<div><b>${esc(v)}</b><span class="g">${esc(t)}</span></div>`).join('');
+}
+
+function detalle() {
+  const d = datos.deptos.find(x => x.id === sel);
+  if (!d) return;
+  const m = d.modelo, r = d.rayos, f = d.fuentes;
+  const marca = k => f[k] === null ? '<span class="off">sin datos</span>' : f[k] ? '<b class="on">marca peligro</b>' : '<span class="off">tranquilo</span>';
+  const ofi = datos.oficiales.filter(a => (d.dmh || []).includes(a.id));
+  const vec = datos.vecinos.filter(a => (d.vecinos || []).includes(a.id));
+  $('#detalle').innerHTML = `<h3>${esc(d.nombre)}</h3>${chip(d.nivel)}
+    ${d.motivos.length ? `<ul>${d.motivos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>Ninguna fuente marca peligro ahora.</p>'}
+    <div class="src"><b>Modelo</b><div>${marca('modelo')}${m ? `<br><span class="g">Lluvia 24 h: ${nf(m.lluvia24)} mm · máx. en 1 h: ${nf(m.lluvia1h)} mm · ráfaga: ${nf(m.rafaga)} km/h · CAPE: ${nf(m.cape)} J/kg</span>` : ''}</div></div>
+    <div class="src"><b>Rayos</b><div>${marca('rayos')}${r ? `<br><span class="g">${esc(r.dentro)} dentro en 20 min (${esc(r.reciente)} en los últimos 10) · ${esc(r.cerca)} cerca del límite</span>` : ''}</div></div>
+    <div class="src"><b>Vecinos</b><div>${marca('vecinos')}${vec.length ? '<br><span class="g">' + vec.map(a => esc(a.fuente + ': ' + (a.titular || a.evento))).join('<br>') + '</span>' : ''}</div></div>
+    <div class="src"><b>DMH</b><div>${marca('dmh')}${ofi.length ? '<br><span class="g">' + ofi.map(a => esc((a.titular || a.evento) + ' · ' + (a.area || ''))).join('<br>') + '</span>' : ''}</div></div>`;
+  for (const p of document.querySelectorAll('#mapa .d')) p.classList.toggle('sel', p.dataset.id === sel);
+}
+
+function tabla() {
+  const ds = [...datos.deptos].sort((a, b) => b.nivel - a.nivel || b.activas - a.activas || a.nombre.localeCompare(b.nombre));
+  $('#tabla tbody').innerHTML = ds.map(d => `<tr class="fila" data-id="${esc(d.id)}" tabindex="0">
+    <td><b>${esc(d.nombre)}</b></td><td>${chip(d.nivel)}</td>
+    <td><div class="sen">${Object.keys(FUE).map(k => `<span class="${d.fuentes[k] ? 'a' : ''}">${FUE[k]}</span>`).join('')}</div></td>
+    <td class="n">${d.modelo ? nf(d.modelo.lluvia24) + ' mm' : '—'}</td>
+    <td class="n">${d.modelo ? nf(d.modelo.rafaga) + ' km/h' : '—'}</td>
+    <td class="n">${d.rayos ? nf(d.rayos.dentro) : '—'}</td></tr>`).join('');
+}
+
+function tarjetas(lista, donde, vacio) {
+  $(donde).innerHTML = lista.length ? lista.map(a => `<article class="card">
+    <span class="chip" style="background:${a.severidad === 'Extreme' || a.severidad === 'Severe' ? 'var(--n3);color:#fff' : a.severidad === 'Moderate' ? 'var(--n2)' : 'var(--n1)'}">${esc(SEV[a.severidad] || a.severidad || 'Sin dato')}</span>
+    <span class="g">&nbsp;${esc(a.fuente)}</span>
+    <h3>${esc(a.titular || a.evento)}</h3>
+    <p><b>${esc(a.evento)}</b>${a.area ? ' · ' + esc(a.area) : ''}</p>
+    <p class="g">Desde ${esc(cuando(a.desde))} hasta ${esc(cuando(a.hasta))}</p>
+    ${a.descripcion ? `<p>${esc(a.descripcion)}</p>` : ''}
+    ${a.instruccion ? `<p class="g">${esc(a.instruccion)}</p>` : ''}
+    ${/^https?:\/\//.test(a.web || '') ? `<p><a href="${esc(a.web)}">Ver en el sitio del emisor</a></p>` : ''}
+  </article>`).join('') : `<p class="vacio">${vacio}</p>`;
+}
+
+function pasos() {
+  const u = datos.umbrales || {};
+  $('#pasos').innerHTML = [
+    ['Modelo de pronóstico', `Próximas 24 horas, de Open-Meteo. Marca peligro con ${u.lluvia24_1} mm en 24 h, ${u.lluvia1h_1} mm en una hora, ráfagas de ${u.rafaga_1} km/h, o tormenta prevista con CAPE de ${u.cape_1} J/kg o más.`],
+    ['Rayos por satélite', `Sensor GLM del GOES-19, últimos 20 minutos. Marca peligro con ${u.rayos_1} rayos dentro del departamento, o ${u.cerca_1} a menos de 40 km. Si se duplican en los últimos 10 minutos, se considera tormenta en aumento.`],
+    ['Países vecinos', `Alertas oficiales de Argentina y Brasil, de severidad moderada o mayor, que tocan el departamento o pasan a menos de ${u.vecino_km} km.`],
+    ['DMH', 'Alerta oficial vigente que cubre parte del departamento. Cuenta como una fuente más, no como la última palabra.']
+  ].map(([t, p]) => `<div><h3>${t}</h3><p>${esc(p)}</p></div>`).join('');
+  if (u.rayos_2) $('#defRojo').textContent = `Dos o más coinciden y hay rayos intensos (${u.rayos_2} o más en 20 min dentro del departamento), o el modelo prevé lluvia o viento fuerte (${u.lluvia24_2} mm, ${u.rafaga_2} km/h) y ya hay rayos.`;
+}
+
+function fuentes() {
+  const NOM = {dmh:'DMH', vecinos:'Países vecinos', modelo:'Modelo', rayos:'Rayos (GOES-19)'};
+  $('#fuentes').innerHTML = Object.entries(datos.fuentes).map(([k, f]) => `<div class="src"><b>${NOM[k] || esc(k)}</b>
+    <div>${f.ok ? '<b class="on">Responde</b>' : '<b style="color:var(--red)">Sin datos</b>'} · <span class="g">${esc(f.detalle)}${f.hora ? ' · ' + esc(cuando(f.hora)) : ''}</span></div></div>`).join('');
+}
+
+function hora() {
+  if (!datos) return;
+  const t = new Date(datos.generado), min = Math.round((Date.now() - t) / 60000);
+  $('#hora').textContent = `Actualizado ${fHora.format(t)} (hace ${min < 1 ? 'menos de 1' : min} min) · se renueva cada 10 min`;
+  const viejo = !datos.ejemplo && min > 30;
+  const NOM = {dmh: 'la DMH', vecinos: 'los países vecinos', modelo: 'el modelo', rayos: 'los rayos'};
+  const faltan = Object.entries(datos.fuentes).filter(([, f]) => !f.ok).map(([k]) => NOM[k] || k);
+  const avisos = [];
+  if (viejo) avisos.push(`Los datos tienen ${min} minutos. Puede que la actualización automática esté fallando.`);
+  if (faltan.length) avisos.push(`Faltan datos de ${faltan.join(', ').replace(/, ([^,]*)$/, ' y $1')}: el nivel puede estar por debajo del real.`);
+  if (avisos.length) avisos.push('Consulta también los canales oficiales.');
+  $('#atraso').classList.toggle('si', avisos.length > 0);
+  $('#atrasoTxt').textContent = avisos.join(' ');
+}
+
+function pintar() {
+  $('#banda').classList.toggle('si', !!datos.ejemplo);
+  if (!sel || !datos.deptos.some(d => d.id === sel))
+    sel = [...datos.deptos].sort((a, b) => b.nivel - a.nivel || b.activas - a.activas)[0].id;
+  resumen(); mapa(); detalle(); tabla(); pasos(); fuentes(); hora();
+  tarjetas(datos.oficiales, '#oficiales', 'La DMH no tiene alertas vigentes en este momento.');
+  tarjetas(datos.vecinos, '#vecinos', 'No hay alertas de Argentina ni de Brasil cerca de la frontera.');
+}
+
+async function cargar() {
+  try {
+    const pg = geo ? null : fetch('data/departamentos.geojson').then(r => r.json());
+    const r = await fetch('data/alertas.json', {cache: 'no-store'});
+    if (!r.ok) throw new Error('error ' + r.status);
+    datos = await r.json();
+    if (pg) { geo = await pg; preparar(); }
+    pintar();
+  } catch (e) {
+    $('#hora').textContent = 'No se pudieron cargar los datos. Se reintenta en un minuto.';
+    setTimeout(cargar, 60000);
+  }
+}
+
+const elegir = id => { sel = id; detalle(); if (innerWidth < 860) $('#detalle').scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+$('#mapa').addEventListener('click', e => { const p = e.target.closest('.d'); if (p) elegir(p.dataset.id); });
+$('#tabla').addEventListener('click', e => { const tr = e.target.closest('tr.fila'); if (tr) { elegir(tr.dataset.id); $('#top').scrollIntoView({behavior: 'smooth'}); } });
+$('#tabla').addEventListener('keydown', e => { const tr = e.target.closest('tr.fila'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); elegir(tr.dataset.id); } });
+for (const b of document.querySelectorAll('#capas button')) b.addEventListener('click', () => {
+  capas[b.dataset.c] = !capas[b.dataset.c];
+  b.setAttribute('aria-pressed', capas[b.dataset.c]);
+  if (datos) mapa();
+});
+let ancho = 0;
+const obs = new ResizeObserver(() => { const w = $('#mapa').clientWidth; if (datos && Math.abs(w - ancho) > 1) { const cruza = (w < 520) !== (ancho < 520); ancho = w; cruza ? mapa() : ajustarLetra(); } });
+obs.observe($('#mapa'));
+setInterval(hora, 60000);
+setInterval(cargar, 5 * 60000);
+cargar();
+}
+</script>
+</body>
+</html>
