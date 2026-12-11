@@ -58,6 +58,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html _site/
+          cp -r vendor _site/
           cp data/departamentos.geojson data/alertas.json _site/data/
 
       - uses: actions/configure-pages@v6
