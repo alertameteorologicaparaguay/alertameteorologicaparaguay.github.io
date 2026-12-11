@@ -467,7 +467,7 @@ let gDep = null, gOfi = null, gVec = null;
 
 function estiloDep(f) {
   const d = porId()[f.properties.id], n = d ? d.nivel : 0;
-  return {color: n ? COL[n] : 'rgba(255,255,255,.45)', weight: n ? 2 : 1, opacity: capas.dep ? 1 : .35, fillColor: COL[n], fillOpacity: capas.dep ? [0, .14, .2, .26][n] : 0,
+  return {color: n ? COL[n] : 'rgba(255,255,255,.45)', weight: n >= 2 ? 2.4 : n ? 2 : 1, opacity: capas.dep ? 1 : .35, fillColor: COL[n], fillOpacity: capas.dep ? [0, .07, .1, .14][n] : 0,
           className: `dep lv${capas.dep ? n : 0}${f.properties.id === sel ? ' sel' : ''}`};
 }
 let _cache = null;
